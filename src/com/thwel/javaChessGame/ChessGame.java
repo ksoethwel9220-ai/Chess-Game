@@ -93,4 +93,41 @@ public class ChessGame {
 		return isCheck;
 
 	}
+
+	public ChessBoard getBoard() {
+		return this.board;
+	}
+
+	public void resetGame() {
+		this.board = new ChessBoard();
+		boolean whiteTurn = true;
+	}
+
+	public PieceColor getCurrentPlayerColor() {
+		return whiteTurn ? PieceColor.WHITE : PieceColor.BLACK;
+	}
+
+	private Position selectedPosition;
+
+	public boolean isPieceSelect() {
+		return selectedPosition != null;
+	}
+
+	public boolean handleSquareSelection(int row, int col) {
+		if (selectedPosition == null) {
+			Piece selectedPiece = board.getPiece(row, col);
+
+			if (selectedPiece != null
+					&& selectedPiece.getColor() == (whiteTurn ? PieceColor.WHITE : PieceColor.BLACK)) {
+				selectedPosition = new Position(row, col);
+				return false;
+			} else {
+				boolean moveMade = makeMove(selectedPosition, new Position(row, col));
+				selectedPosition = null;
+				return moveMade;
+			}
+		}
+		return false;
+	}
+
 }

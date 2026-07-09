@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 public class ChessGameGUI extends JFrame {
@@ -73,11 +74,19 @@ public class ChessGameGUI extends JFrame {
 	}
 
 	private void handleSquareClick(int row, int col) {
-
+		if (game.handleSquareSelection(row, col)) {
+			refreshBoard();
+			checkGameState();
+		}
 	}
 
 	private void checkGameState() {
+		PieceColor currentPlayer = game.getCurrentPlayerColor();
+		boolean isCheck = game.isInCheck(currentPlayer);
 
+		if (isCheck) {
+			JOptionPane.showMessageDialog(this, currentPlayer + " is in Check!");
+		}
 	}
 
 	public static void main(String[] args) {
