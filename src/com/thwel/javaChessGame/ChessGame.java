@@ -1,5 +1,8 @@
 package com.thwel.javaChessGame;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ChessGame {
 	private ChessBoard board;
 	private boolean whiteTurn = true;
@@ -21,7 +24,6 @@ public class ChessGame {
 		}
 
 		return false;
-
 	}
 
 	// capture the opposite king.
@@ -130,4 +132,85 @@ public class ChessGame {
 		return false;
 	}
 
+	public List<Position> getLegalMoveForPieceAt(Position position) {
+		Piece selectedPiece = board.getPiece(position.getRow(), position.getColumn());
+		if (selectedPiece == null) return new ArrayList<>();
+		List<Position> legalMoves = new ArrayList<>();
+
+		switch (selectedPiece.getClass().getSimpleName()) {
+		case "Pawn":
+			addPawnMove(position,selectedPiece.getColor(),legalMoves);
+			break;
+		case "Rook":
+			addLineMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1}},legalMoves);
+			break;
+		case "Knight":
+			addSingleMove(position,new int[][] {{2,1},{2,-1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,2},{-1,-2}},legalMoves);
+			break;
+		case "Bishop":
+			addLineMove(position,new int[][] {{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
+			break;
+		case "Queen":
+			addLineMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
+			break;
+		case "King":
+			addLineMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
+			break;
+		}
+		return legalMoves;
+	}
+
+	private void addPawnMove(Position position, PieceColor color, List<Position> legalMoves) {
+		// for one move
+		int direction = color == PieceColor.WHITE ? -1 : 1 ;
+		Position newPos = new Position(position.getRow() + direction, position.getColumn());
+		if (isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) == null) {
+			legalMoves.add(newPos);
+		}
+		// for double move direction
+		if(color == PieceColor.WHITE && position.getRow() == 6 || color == PieceColor.BLACK && position.getRow() == 1) {
+			legalMoves.add(newPos);
+		}
+		newPos = new Position(position.getRow() +2 * direction, position.getColumn());
+		Position intermediatePos = new Position(position.getRow() + direction, position.getColumn());
+		if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) == null && board.getPiece(intermediatePos.getRow(), intermediatePos.getColumn()) == null) {
+			legalMoves.add(newPos);
+		}
+		// capture diagonal
+		int[] captureCol = {position.getColumn()-1, position.getColumn()+1 };
+		 for(int col : captureCol) {
+		newPos = new Position(position.getRow() + direction, col);
+		if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) != null 
+				&& board.getPiece(position.getRow(), position.getColumn()).getColor() != color){
+			legalMoves.add(newPos);
+		}
+		 }
+	}
+
+	private void addLineMove(Position position, int[][] directions, List<Position> legalMoves) {
+		for (int[] d : directions) {
+			Position newPos = new Position(position.getRow() + d[0] , position.getColumn() + d[1]);
+			while(isPositionOnBoard(newPos)) {
+				if(board.getPiece(newPos.getRow(), newPos.getColumn()) == null) {
+					legalMoves.add( new Position(newPos.getRow(),newPos.getColumn()));
+					newPos = new Position(newPos.getRow() + d[0], newPos.getColumn() + d[1]);
+				}else {
+					if(board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != board.getPiece(position.getRow(), position.getColumn()).getColor()) {
+						legalMoves.add(newPos);
+					}
+					break;
+				}
+			}
+		}
+	}
+	
+	private void addSingleMove(Position position, int[][] moves, List<Position> legalMoves) {
+		for (int[] move : moves) {
+			Position newPos = new Position(position.getRow() + move[0], position.getColumn() + move[1]);
+			if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) == null  ||  
+					board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != board.getPiece(position.getRow(), position.getColumn()).getColor()) {
+				legalMoves.add(newPos);
+			}
+		}
+	}
 }

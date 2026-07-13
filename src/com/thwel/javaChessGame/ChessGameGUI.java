@@ -5,9 +5,13 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
@@ -31,6 +35,7 @@ public class ChessGameGUI extends JFrame {
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLayout(new GridLayout(8, 8));
 		initializeBoard();
+		addGameResetOption();
 		pack(); // adjust window size to fit the chessBoard.
 		setVisible(true);
 
@@ -74,10 +79,30 @@ public class ChessGameGUI extends JFrame {
 	}
 
 	private void handleSquareClick(int row, int col) {
-		if (game.handleSquareSelection(row, col)) {
+		boolean moveResult = game.handleSquareSelection(row, col);
+		clearHighlight();
+		// if moved,refresh & check game state without highlight a new move.
+		if (moveResult) {
 			refreshBoard();
 			checkGameState();
+			checkGameOver();
+		} else if (game.isPieceSelect()) { // if only piece selecting
+			highlightLegalMove(new Position(row, col));
 		}
+		refreshBoard();
+	}
+
+	private void checkGameOver() {
+		if (game.isCheckMate(game.getCurrentPlayerColor())) {
+			int response = JOptionPane.showConfirmDialog(this, "Checkmate! Would you like to play again?", "GameOver.",
+					JOptionPane.YES_NO_OPTION);
+			if (response == JOptionPane.YES_OPTION) {
+				resetGame();
+			} else {
+				System.exit(0);
+			}
+		}
+
 	}
 
 	private void checkGameState() {
@@ -93,4 +118,33 @@ public class ChessGameGUI extends JFrame {
 		SwingUtilities.invokeLater(ChessGameGUI::new);
 	}
 
+	private void highlightLegalMove(Position position) {
+		List<Position> legalMove = game.getLegalMoveForPieceAt(position);
+		for (Position move : legalMove) {
+			squares[move.getRow()][move.getColumn()].setBackground(Color.GREEN);
+		}
+	}
+
+	private void clearHighlight() {
+		for (int row = 0; row < 8; row++) {
+			for (int col = 0; col < 8; col++) {
+				squares[row][col].setBackground((row + col) % 2 == 0 ? Color.LIGHT_GRAY : new Color(173, 216, 230));
+			}
+		}
+	}
+
+	private void addGameResetOption() {
+		JMenuBar menuBar = new JMenuBar();
+		JMenu gameMenu = new JMenu("Game");
+		JMenuItem resetItem = new JMenuItem("Reset");
+		resetItem.addActionListener(e -> resetGame());
+		gameMenu.add(resetItem);
+		menuBar.add(gameMenu);
+		setJMenuBar(menuBar);
+	}
+
+	private void resetGame() {
+		game.resetGame();
+		refreshBoard();
+	}
 }
