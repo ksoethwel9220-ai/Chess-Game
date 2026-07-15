@@ -10,18 +10,18 @@ public class Rook extends Piece {
 		// Rook can move vertically & horizontally .
 
 		if (position.getRow() == newPosition.getRow()) {
-			int startColumn = (Math.min(position.getColumn(), newPosition.getColumn() + 1));
+			int startColumn = (Math.min(position.getColumn(), newPosition.getColumn()) + 1);
 			int endColumn = (Math.max(position.getColumn(), newPosition.getColumn()));
 			for (int column = startColumn; column < endColumn; column++) {
-				if (board[newPosition.getRow()][column] != null) {
+				if (board[position.getRow()][column] != null) {
 					return false; // there is a piece in the way.
 				}
 			}
 		} else if (position.getColumn() == newPosition.getColumn()) {
-			int startRow = (Math.min(position.getRow(), newPosition.getRow() + 1));
+			int startRow = (Math.min(position.getRow(), newPosition.getRow()) + 1);
 			int endRow = (Math.max(position.getRow(), newPosition.getRow()));
 			for (int row = startRow; row < endRow; row++) {
-				if (board[row][newPosition.getColumn()] != null) {
+				if (board[row][position.getColumn()] != null) {
 					return false; // there is a piece in the way.
 				}
 			}
@@ -32,7 +32,7 @@ public class Rook extends Piece {
 		Piece destinationPiece = board[newPosition.getRow()][newPosition.getColumn()];
 		if (destinationPiece == null) {
 			return true; // destination is empty, move is valid.
-		} else if (destinationPiece.getColor() != getColor()) {
+		} else if (destinationPiece.getColor() != this.getColor()) {
 			return true; // destination has an opposite's piece, capture is valid.
 		}
 

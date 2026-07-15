@@ -21,7 +21,7 @@ public class Bishop extends Piece {
 
 		// Check for obstructions along the path
 		for (int i = 1; i < step; i++) {
-			if (board[position.getRow() + 1 * rowStep][position.getColumn() + 1 * columnStep] != null) {
+			if (board[position.getRow() + i * rowStep][position.getColumn() + i * columnStep] != null) {
 				return false;
 			}
 		}

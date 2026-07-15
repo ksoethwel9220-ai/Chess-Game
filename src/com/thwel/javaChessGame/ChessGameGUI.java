@@ -1,6 +1,7 @@
 package com.thwel.javaChessGame;
 
 import java.awt.Color;
+
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -18,7 +19,7 @@ import javax.swing.SwingUtilities;
 public class ChessGameGUI extends JFrame {
 	private final ChessSquareComponent[][] squares = new ChessSquareComponent[8][8];
 	private final ChessGame game = new ChessGame();
-
+	
 	private final Map<Class<? extends Piece>, String> pieceUnicodeMap = new HashMap<>() {
 		{
 			put(Pawn.class, "\u265F");
@@ -29,7 +30,7 @@ public class ChessGameGUI extends JFrame {
 			put(King.class, "\u265A");
 		}
 	};
-
+	
 	public ChessGameGUI() {
 		setTitle("Chess Game");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -86,38 +87,21 @@ public class ChessGameGUI extends JFrame {
 			refreshBoard();
 			checkGameState();
 			checkGameOver();
-		} else if (game.isPieceSelect()) { // if only piece selecting
+		} else if (game.isPieceSelected()) { // if only piece selecting
 			highlightLegalMove(new Position(row, col));
 		}
 		refreshBoard();
 	}
-
-	private void checkGameOver() {
-		if (game.isCheckMate(game.getCurrentPlayerColor())) {
-			int response = JOptionPane.showConfirmDialog(this, "Checkmate! Would you like to play again?", "GameOver.",
-					JOptionPane.YES_NO_OPTION);
-			if (response == JOptionPane.YES_OPTION) {
-				resetGame();
-			} else {
-				System.exit(0);
-			}
-		}
-
-	}
-
+	
 	private void checkGameState() {
 		PieceColor currentPlayer = game.getCurrentPlayerColor();
-		boolean isCheck = game.isInCheck(currentPlayer);
+		boolean inCheck = game.isInCheck(currentPlayer);
 
-		if (isCheck) {
+		if (inCheck) {
 			JOptionPane.showMessageDialog(this, currentPlayer + " is in Check!");
 		}
 	}
-
-	public static void main(String[] args) {
-		SwingUtilities.invokeLater(ChessGameGUI::new);
-	}
-
+	
 	private void highlightLegalMove(Position position) {
 		List<Position> legalMove = game.getLegalMoveForPieceAt(position);
 		for (Position move : legalMove) {
@@ -132,7 +116,7 @@ public class ChessGameGUI extends JFrame {
 			}
 		}
 	}
-
+	
 	private void addGameResetOption() {
 		JMenuBar menuBar = new JMenuBar();
 		JMenu gameMenu = new JMenu("Game");
@@ -146,5 +130,21 @@ public class ChessGameGUI extends JFrame {
 	private void resetGame() {
 		game.resetGame();
 		refreshBoard();
+	}
+
+	private void checkGameOver() {
+		if (game.isCheckMate(game.getCurrentPlayerColor())) {
+			int response = JOptionPane.showConfirmDialog(this, "Checkmate! Would you like to play again?", "GameOver.",
+					JOptionPane.YES_NO_OPTION);
+			if (response == JOptionPane.YES_OPTION) {
+				resetGame();
+			} else {
+				System.exit(0);
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		SwingUtilities.invokeLater(ChessGameGUI::new);
 	}
 }

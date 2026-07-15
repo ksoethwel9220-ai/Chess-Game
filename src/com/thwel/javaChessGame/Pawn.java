@@ -25,7 +25,7 @@ public class Pawn extends Piece {
 				&& board[newPosition.getRow()][newPosition.getColumn()] == null) {
 			// check middleRow
 			int midRow = position.getRow() + forwardDirection;
-			if (board[midRow][newPosition.getColumn()] == null) {
+			if (board[midRow][position.getColumn()] == null) {
 				return true;
 			}
 		}

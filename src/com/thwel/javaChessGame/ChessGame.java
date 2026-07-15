@@ -11,9 +11,46 @@ public class ChessGame {
 		this.board = new ChessBoard();
 	}
 
+	public ChessBoard getBoard() {
+		return this.board;
+	}
+
+	public void resetGame() {
+		this.board = new ChessBoard();
+		this.whiteTurn = true;
+	}
+	
+	public PieceColor getCurrentPlayerColor() {
+		return whiteTurn ? PieceColor.WHITE : PieceColor.BLACK;
+	}
+
+	private Position selectedPosition;
+
+	public boolean isPieceSelected() {
+		return selectedPosition != null;
+	}
+	
+	public boolean handleSquareSelection(int row, int col) {
+		if (selectedPosition == null) {
+			Piece selectedPiece = board.getPiece(row, col);
+
+			if (selectedPiece != null
+					&& selectedPiece.getColor() == (whiteTurn ? PieceColor.WHITE : PieceColor.BLACK)) {
+				selectedPosition = new Position(row, col);
+				return false;}
+			
+			} else {
+				boolean moveMade = makeMove(selectedPosition, new Position(row, col));
+				selectedPosition = null;
+				return moveMade;
+			}
+			return false;
+		}
+
+	
 	public boolean makeMove(Position start, Position end) {
-		Piece movingPiece = board.getPiece(start.getColumn(), start.getRow());
-		if (movingPiece == null || (movingPiece.getColor() != (whiteTurn ? PieceColor.WHITE : PieceColor.BLACK))) {
+		Piece movingPiece = board.getPiece(start.getRow(), start.getColumn());
+		if (movingPiece == null || movingPiece.getColor() != (whiteTurn ? PieceColor.WHITE : PieceColor.BLACK)) {
 			return false; // check start piece is not null and cann't moving wrong turn.
 		}
 
@@ -22,7 +59,6 @@ public class ChessGame {
 			whiteTurn = !whiteTurn; // switch turn
 			return true;
 		}
-
 		return false;
 	}
 
@@ -32,7 +68,7 @@ public class ChessGame {
 		for (int row = 0; row < board.getBoard().length; row++) {
 			for (int col = 0; col < board.getBoard()[row].length; col++) {
 				Piece piece = board.getPiece(row, col);
-				if (piece != null || piece.getColor() != kingColor) {
+				if (piece != null && piece.getColor() != kingColor) {
 					if (piece.isValidMove(kingPosition, board.getBoard())) {
 						return true;
 					}
@@ -87,56 +123,20 @@ public class ChessGame {
 		Piece temp = board.getPiece(to.getRow(), to.getColumn());
 		board.setPiece(to.getRow(), to.getColumn(), board.getPiece(from.getRow(), from.getColumn()));
 		board.setPiece(from.getRow(), from.getColumn(), null);
-		boolean isCheck = isInCheck(kingColor);
+		boolean inCheck = isInCheck(kingColor);
 		// undo move
 		board.setPiece(from.getRow(), from.getColumn(), board.getPiece(to.getRow(), to.getColumn()));
 		board.setPiece(to.getRow(), to.getColumn(), temp);
 
-		return isCheck;
+		return inCheck;
 
-	}
-
-	public ChessBoard getBoard() {
-		return this.board;
-	}
-
-	public void resetGame() {
-		this.board = new ChessBoard();
-		boolean whiteTurn = true;
-	}
-
-	public PieceColor getCurrentPlayerColor() {
-		return whiteTurn ? PieceColor.WHITE : PieceColor.BLACK;
-	}
-
-	private Position selectedPosition;
-
-	public boolean isPieceSelect() {
-		return selectedPosition != null;
-	}
-
-	public boolean handleSquareSelection(int row, int col) {
-		if (selectedPosition == null) {
-			Piece selectedPiece = board.getPiece(row, col);
-
-			if (selectedPiece != null
-					&& selectedPiece.getColor() == (whiteTurn ? PieceColor.WHITE : PieceColor.BLACK)) {
-				selectedPosition = new Position(row, col);
-				return false;
-			} else {
-				boolean moveMade = makeMove(selectedPosition, new Position(row, col));
-				selectedPosition = null;
-				return moveMade;
-			}
-		}
-		return false;
 	}
 
 	public List<Position> getLegalMoveForPieceAt(Position position) {
 		Piece selectedPiece = board.getPiece(position.getRow(), position.getColumn());
 		if (selectedPiece == null) return new ArrayList<>();
+		
 		List<Position> legalMoves = new ArrayList<>();
-
 		switch (selectedPiece.getClass().getSimpleName()) {
 		case "Pawn":
 			addPawnMove(position,selectedPiece.getColor(),legalMoves);
@@ -154,7 +154,7 @@ public class ChessGame {
 			addLineMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
 			break;
 		case "King":
-			addLineMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
+			addSingleMove(position,new int[][] {{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}},legalMoves);
 			break;
 		}
 		return legalMoves;
@@ -168,22 +168,21 @@ public class ChessGame {
 			legalMoves.add(newPos);
 		}
 		// for double move direction
-		if(color == PieceColor.WHITE && position.getRow() == 6 || color == PieceColor.BLACK && position.getRow() == 1) {
-			legalMoves.add(newPos);
-		}
-		newPos = new Position(position.getRow() +2 * direction, position.getColumn());
+		if((color == PieceColor.WHITE && position.getRow() == 6) || (color == PieceColor.BLACK && position.getRow() == 1)) {
+			newPos = new Position(position.getRow() +2 * direction, position.getColumn());
 		Position intermediatePos = new Position(position.getRow() + direction, position.getColumn());
 		if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) == null && board.getPiece(intermediatePos.getRow(), intermediatePos.getColumn()) == null) {
 			legalMoves.add(newPos);
+			}
 		}
 		// capture diagonal
 		int[] captureCol = {position.getColumn()-1, position.getColumn()+1 };
 		 for(int col : captureCol) {
 		newPos = new Position(position.getRow() + direction, col);
 		if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) != null 
-				&& board.getPiece(position.getRow(), position.getColumn()).getColor() != color){
+				&& board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != color){
 			legalMoves.add(newPos);
-		}
+			}
 		 }
 	}
 
@@ -207,8 +206,8 @@ public class ChessGame {
 	private void addSingleMove(Position position, int[][] moves, List<Position> legalMoves) {
 		for (int[] move : moves) {
 			Position newPos = new Position(position.getRow() + move[0], position.getColumn() + move[1]);
-			if(isPositionOnBoard(newPos) && board.getPiece(newPos.getRow(), newPos.getColumn()) == null  ||  
-					board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != board.getPiece(position.getRow(), position.getColumn()).getColor()) {
+			if(isPositionOnBoard(newPos) && (board.getPiece(newPos.getRow(), newPos.getColumn()) == null  ||  
+					board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != board.getPiece(position.getRow(), position.getColumn()).getColor())) {
 				legalMoves.add(newPos);
 			}
 		}

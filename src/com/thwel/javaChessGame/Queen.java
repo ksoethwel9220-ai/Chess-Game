@@ -8,7 +8,7 @@ public class Queen extends Piece {
 	@Override
 	public boolean isValidMove(Position newPosition, Piece[][] board) {
 		// check the same piece of move.
-		if (newPosition == this.position) {
+		if (newPosition.equals(this.position)) {
 			return false;
 		}
 		int rowDiff = Math.abs(newPosition.getRow() - this.position.getRow());
@@ -40,6 +40,6 @@ public class Queen extends Piece {
 		}
 
 		Piece destinationPiece = board[newPosition.getRow()][newPosition.getColumn()];
-		return destinationPiece == null && destinationPiece.getColor() != this.getColor();
+		return destinationPiece == null || destinationPiece.getColor() != this.getColor();
 	}
 }

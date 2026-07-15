@@ -11,14 +11,14 @@ public class King extends Piece {
 		int columnDiff = Math.abs(position.getColumn() - newPosition.getColumn());
 
 		// King can move one square any direction.
-		boolean isMoveOneSquare = rowDiff <= 1 && columnDiff <= 1 && !(rowDiff == 0 && columnDiff == 0);
+		boolean isOneSquareMove = rowDiff <= 1 && columnDiff <= 1 && !(rowDiff == 0 && columnDiff == 0);
 
-		if (isMoveOneSquare) {
+		if (!isOneSquareMove) {
 			return false;
 		}
 
 		Piece distinationPiece = board[newPosition.getRow()][newPosition.getColumn()];
-		return (distinationPiece == null || distinationPiece.getColor() != this.getColor());
+		return distinationPiece == null || distinationPiece.getColor() != this.getColor();
 
 	}
 }

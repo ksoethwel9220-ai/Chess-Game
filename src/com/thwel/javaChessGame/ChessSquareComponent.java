@@ -1,6 +1,7 @@
 package com.thwel.javaChessGame;
 
 import java.awt.Color;
+
 import java.awt.Dimension;
 import java.awt.Font;
 
@@ -33,7 +34,7 @@ public class ChessSquareComponent extends JButton {
 		setVerticalAlignment(SwingConstants.CENTER);
 
 		// set font size
-		setFont(new Font("Serif", Font.BOLD, 34));
+		setFont(new Font("Serif", Font.BOLD, 36));
 	}
 
 	public void setPieceSymbol(String symbol, Color color) {
