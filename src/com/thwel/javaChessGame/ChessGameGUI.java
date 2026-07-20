@@ -96,7 +96,6 @@ public class ChessGameGUI extends JFrame {
 	private void checkGameState() {
 		PieceColor currentPlayer = game.getCurrentPlayerColor();
 		boolean inCheck = game.isInCheck(currentPlayer);
-
 		if (inCheck) {
 			JOptionPane.showMessageDialog(this, currentPlayer + " is in Check!");
 		}
@@ -133,15 +132,19 @@ public class ChessGameGUI extends JFrame {
 	}
 
 	private void checkGameOver() {
-		if (game.isCheckMate(game.getCurrentPlayerColor())) {
-			int response = JOptionPane.showConfirmDialog(this, "Checkmate! Would you like to play again?", "GameOver.",
-					JOptionPane.YES_NO_OPTION);
+		if (game.isGameOver()) {
+        	PieceColor winner = game.getWinner();
+        	JOptionPane.showMessageDialog(
+                this,
+                winner + " Wins!");
+			int response = JOptionPane.showConfirmDialog(this, "Game Over! Would you like to play again?", "GameOver.",
+				JOptionPane.YES_NO_OPTION);
 			if (response == JOptionPane.YES_OPTION) {
 				resetGame();
 			} else {
 				System.exit(0);
 			}
-		}
+		}	
 	}
 
 	public static void main(String[] args) {

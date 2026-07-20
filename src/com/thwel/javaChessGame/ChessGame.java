@@ -55,7 +55,7 @@ public class ChessGame {
 		}
 
 		if (movingPiece.isValidMove(end, board.getBoard())) {
-			board.movePiece(start, end);
+			board.movePiece(start, end);		
 			whiteTurn = !whiteTurn; // switch turn
 			return true;
 		}
@@ -65,6 +65,9 @@ public class ChessGame {
 	// capture the opposite king.
 	public boolean isInCheck(PieceColor kingColor) {
 		Position kingPosition = fingKingPosition(kingColor);
+			if (kingPosition == null) {
+				return true;
+			}
 		for (int row = 0; row < board.getBoard().length; row++) {
 			for (int col = 0; col < board.getBoard()[row].length; col++) {
 				Piece piece = board.getPiece(row, col);
@@ -76,6 +79,7 @@ public class ChessGame {
 			}
 		}
 		return false;
+		
 	}
 
 	private Position fingKingPosition(PieceColor color) {
@@ -87,7 +91,7 @@ public class ChessGame {
 				}
 			}
 		}
-		throw new RuntimeException("King can not found,which should never happen.");
+		return null; // King not found, should not happen in a valid game state
 	}
 
 	public boolean isCheckMate(PieceColor kingColor) {
@@ -210,6 +214,57 @@ public class ChessGame {
 					board.getPiece(newPos.getRow(), newPos.getColumn()).getColor() != board.getPiece(position.getRow(), position.getColumn()).getColor())) {
 				legalMoves.add(newPos);
 			}
+		}
+	}
+
+	public boolean isGameOver() {
+    boolean whiteKing = false;
+    boolean blackKing = false;
+
+    for (int row = 0; row < board.getBoard().length; row++) {
+        for (int col = 0; col < board.getBoard()[row].length; col++) {
+
+            Piece piece = board.getPiece(row, col);
+
+            if (piece instanceof King) {
+
+                if (piece.getColor() == PieceColor.WHITE) {
+                    whiteKing = true;
+                } else {
+                    blackKing = true;
+                }
+            }
+        }
+    }
+    	return !(whiteKing && blackKing);
+	}
+
+	public PieceColor getWinner() {
+	boolean whiteKing = false;
+	boolean blackKing = false;
+
+	for (int row = 0; row < board.getBoard().length; row++) {
+		for (int col = 0; col < board.getBoard()[row].length; col++) {
+
+			Piece piece = board.getPiece(row, col);
+
+			if (piece instanceof King) {
+
+				if (piece.getColor() == PieceColor.WHITE) {
+					whiteKing = true;
+				} else {
+					blackKing = true;
+				}
+			}
+		}
+	}
+
+	if (!whiteKing) {
+		return PieceColor.BLACK; // Black wins
+	} else if (!blackKing) {
+		return PieceColor.WHITE; // White wins
+	} else {
+		return null; // No winner yet or both kings are present
 		}
 	}
 }
